@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Unique Dental Clinic</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-container">
+            <div class="login-logo">🦷</div>
+            <h1>Unique Dental Clinic</h1>
+            <p class="login-subtitle">نظام إدارة العيادات</p>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> اسم المستخدم</label>
+                    <input type="text" id="loginUser" required />
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> كلمة المرور</label>
+                    <input type="password" id="loginPass" required />
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%;">
+                    <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                </button>
+                <p class="login-hint" id="loginHint">المستخدم: admin | كلمة المرور: 123456</p>
+            </form>
+            
+            <!-- زر تعديل بيانات الدخول -->
+            <button class="btn-secondary" style="width:100%;margin-top:12px;" onclick="openLoginSettings()">
+                <i class="fas fa-cog"></i> تعديل بيانات الدخول
+            </button>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div id="mainApp" style="display:none;">
+
+        <!-- شريط جانبي -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo-container">
+                <div class="logo">🦷</div>
+                <h2>Unique Dental</h2>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" onclick="showPage('dashboard')">
+                    <i class="fas fa-chart-pie"></i> <span>لوحة التحكم</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('dental')">
+                    <i class="fas fa-tooth"></i> <span>عيادة الأسنان</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('beauty')">
+                    <i class="fas fa-spa"></i> <span>عيادة التجميل</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('rental')">
+                    <i class="fas fa-building"></i> <span>تأجير العيادات</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('calendar')">
+                    <i class="fas fa-calendar-alt"></i> <span>التقويم</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('expenses')">
+                    <i class="fas fa-money-bill-wave"></i> <span>المصروفات</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('reports')">
+                    <i class="fas fa-file-alt"></i> <span>التقارير</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('backup')">
+                    <i class="fas fa-database"></i> <span>النسخ الاحتياطي</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('settings')">
+                    <i class="fas fa-cog"></i> <span>الإعدادات</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="logout-btn" onclick="handleLogout()">
+                    <i class="fas fa-sign-out-alt"></i> <span>تسجيل الخروج</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- المحتوى الرئيسي -->
+        <div class="main-content">
+            <!-- الهيدر -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 id="pageTitle">لوحة التحكم</h1>
+                </div>
+                <div class="header-right">
+                    <div class="language-switcher">
+                        <button onclick="setLanguage('ar')" class="lang-btn active" id="langAr">عربي</button>
+                        <button onclick="setLanguage('en')" class="lang-btn" id="langEn">English</button>
+                    </div>
+                    <button class="theme-toggle" onclick="toggleTheme()">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div class="user-info">
+                        <span id="userName">Admin</span>
+                        <img src="https://ui-avatars.com/api/?name=Admin&background=0D9488&color=fff" alt="User" />
+                    </div>
+                </div>
+            </header>
+
+            <!-- المحتوى -->
+            <div class="pages-container">
+                <!-- Dashboard -->
+                <div id="page-dashboard" class="page active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background:#0D9488"><i class="fas fa-users"></i></div>
+                            <div class="stat-info">
+                                <h3>مرضى الأسنان</h3>
+                                <p class="stat-number" id="dentalCount">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background:#6366F1"><i class="fas fa-user-friends"></i></div>
+                            <div class="stat-info">
+                                <h3>عملاء التجميل</h3>
+                                <p class="stat-number" id="beautyCount">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background:#F59E0B"><i class="fas fa-calendar-check"></i></div>
+                            <div class="stat-info">
+                                <h3>حجوزات اليوم</h3>
+                                <p class="stat-number" id="todayAppointments">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background:#EF4444"><i class="fas fa-dollar-sign"></i></div>
+                            <div class="stat-info">
+                                <h3>إجمالي الإيرادات</h3>
+                                <p class="stat-number" id="totalRevenue">$0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="charts-grid">
+                        <div class="chart-card"><h3>الإيرادات الشهرية</h3><canvas id="revenueChart"></canvas></div>
+                        <div class="chart-card"><h3>المصروفات</h3><canvas id="expenseChart"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Dental -->
+                <div id="page-dental" class="page">
+                    <div class="page-header">
+                        <h2>عيادة الأسنان</h2>
+                        <button class="btn-primary" onclick="openForm('patient')"><i class="fas fa-plus"></i> إضافة مريض</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr>
+                                <th>#</th><th>الاسم</th><th>الهاتف</th><th>العمر</th><th>الجنس</th>
+                                <th>المبلغ الكلي</th><th>المدفوع</th><th>المتبقي</th><th>الإجراءات</th>
+                            </tr></thead>
+                            <tbody id="patientsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Beauty -->
+                <div id="page-beauty" class="page">
+                    <div class="page-header">
+                        <h2>عيادة التجميل</h2>
+                        <button class="btn-primary" onclick="openForm('beauty')"><i class="fas fa-plus"></i> إضافة عميل</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr>
+                                <th>#</th><th>الاسم</th><th>الهاتف</th><th>الخدمة</th><th>التقدم</th>
+                                <th>المبلغ الكلي</th><th>المدفوع</th><th>المتبقي</th><th>الإجراءات</th>
+                            </tr></thead>
+                            <tbody id="beautyTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Rental -->
+                <div id="page-rental" class="page">
+                    <div class="page-header">
+                        <h2>تأجير العيادات</h2>
+                        <button class="btn-primary" onclick="openForm('rental')"><i class="fas fa-plus"></i> إضافة حجز</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr>
+                                <th>#</th><th>العيادة</th><th>المستأجر</th><th>الهاتف</th>
+                                <th>التاريخ</th><th>من</th><th>إلى</th><th>الساعات</th>
+                                <th>السعر/ساعة</th><th>الإجمالي</th><th>الحالة</th><th>الإجراءات</th>
+                            </tr></thead>
+                            <tbody id="rentalTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Calendar -->
+                <div id="page-calendar" class="page">
+                    <div class="calendar-container">
+                        <div class="calendar-header">
+                            <button onclick="changeMonth(-1)"><i class="fas fa-chevron-right"></i></button>
+                            <h2 id="currentMonth">يناير 2024</h2>
+                            <button onclick="changeMonth(1)"><i class="fas fa-chevron-left"></i></button>
+                        </div>
+                        <div class="calendar-grid" id="calendarGrid"></div>
+                        <div id="calendarEvents" style="margin-top:16px;padding:12px;background:var(--bg-primary);border-radius:8px;"></div>
+                    </div>
+                </div>
+
+                <!-- Expenses -->
+                <div id="page-expenses" class="page">
+                    <div class="page-header">
+                        <h2>المصروفات</h2>
+                        <button class="btn-primary" onclick="openForm('expense')"><i class="fas fa-plus"></i> إضافة مصروف</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>#</th><th>التصنيف</th><th>المبلغ</th><th>التاريخ</th><th>الوصف</th><th>الإجراءات</th></tr></thead>
+                            <tbody id="expensesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reports -->
+                <div id="page-reports" class="page">
+                    <h2>التقارير</h2>
+                    <div class="reports-grid">
+                        <div class="report-card"><h4>إجمالي المرضى</h4><p id="totalPatients">0</p></div>
+                        <div class="report-card"><h4>إجمالي العملاء</h4><p id="totalBeauty">0</p></div>
+                        <div class="report-card"><h4>إجمالي الإيرادات</h4><p id="totalRevenueReport">$0</p></div>
+                        <div class="report-card"><h4>إجمالي المصروفات</h4><p id="totalExpensesReport">$0</p></div>
+                        <div class="report-card"><h4>صافي الربح</h4><p id="netProfit">$0</p></div>
+                        <div class="report-card"><h4>أكثر خدمة طلباً</h4><p id="topService">-</p></div>
+                    </div>
+                </div>
+
+                <!-- Backup -->
+                <div id="page-backup" class="page">
+                    <h2>النسخ الاحتياطي للبيانات</h2>
+                    <div class="backup-container">
+                        <div class="backup-card">
+                            <i class="fas fa-download" style="font-size:48px;color:var(--primary);"></i>
+                            <h3>تصدير البيانات</h3>
+                            <p>تحميل جميع البيانات كملف JSON</p>
+                            <button class="btn-primary" onclick="exportData()"><i class="fas fa-file-export"></i> تصدير</button>
+                        </div>
+                        <div class="backup-card">
+                            <i class="fas fa-upload" style="font-size:48px;color:var(--warning);"></i>
+                            <h3>استيراد البيانات</h3>
+                            <p>استعادة البيانات من ملف JSON</p>
+                            <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)" />
+                            <button class="btn-primary" onclick="document.getElementById('importFile').click()">
+                                <i class="fas fa-file-import"></i> استيراد
+                            </button>
+                        </div>
+                        <div class="backup-card" style="border-color:var(--danger);">
+                            <i class="fas fa-history" style="font-size:48px;color:var(--danger);"></i>
+                            <h3>استعادة النسخة الاحتياطية</h3>
+                            <p>استعادة آخر نسخة احتياطية تلقائية</p>
+                            <button class="btn-danger" onclick="restoreBackup()"><i class="fas fa-undo"></i> استعادة</button>
+                        </div>
+                    </div>
+                    <div class="backup-info">
+                        <p><i class="fas fa-info-circle"></i> يتم عمل نسخة احتياطية تلقائية كل 5 دقائق</p>
+                        <p id="lastBackupTime">آخر نسخة: غير متاحة</p>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div id="page-settings" class="page">
+                    <h2>الإعدادات</h2>
+                    <div class="settings-container">
+                        <div class="setting-item">
+                            <label>الوضع الداكن</label>
+                            <input type="checkbox" id="darkModeCheck" onchange="toggleTheme()" />
+                        </div>
+                        <div class="setting-item">
+                            <label>اللغة</label>
+                            <select id="langSelect" onchange="setLanguage(this.value)">
+                                <option value="ar">العربية</option>
+                                <option value="en">English</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label>تعديل بيانات الدخول</label>
+                            <button class="btn-primary" onclick="openLoginSettings()"><i class="fas fa-user-edit"></i> تعديل</button>
+                        </div>
+                        <div class="setting-item">
+                            <label>حذف جميع البيانات</label>
+                            <button class="btn-danger" onclick="clearAll()"><i class="fas fa-trash"></i> حذف</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال النموذج -->
+    <div class="modal" id="formModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="formTitle">إضافة جديد</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="mainForm" onsubmit="saveForm(event)">
+                <div id="formFields"></div>
+                <div style="display:flex;gap:10px;margin-top:16px;">
+                    <button type="submit" class="btn-primary">حفظ</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- مودال تعديل بيانات الدخول -->
+    <div class="modal" id="loginSettingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>تعديل بيانات تسجيل الدخول</h3>
+                <button class="modal-close" onclick="closeLoginSettings()">&times;</button>
+            </div>
+            <form onsubmit="saveLoginSettings(event)">
+                <div class="form-group">
+                    <label>اسم المستخدم الجديد</label>
+                    <input type="text" id="newUsername" required />
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور الجديدة</label>
+                    <input type="password" id="newPassword" required minlength="4" />
+                </div>
+                <div class="form-group">
+                    <label>تأكيد كلمة المرور</label>
+                    <input type="password" id="confirmPassword" required />
+                </div>
+                <div style="display:flex;gap:10px;margin-top:16px;">
+                    <button type="submit" class="btn-primary">حفظ التغييرات</button>
+                    <button type="button" class="btn-secondary" onclick="closeLoginSettings()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- رسالة إشعار -->
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
